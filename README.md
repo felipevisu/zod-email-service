@@ -27,7 +27,7 @@ mail by hitting `POST /:category/:template/:version`, e.g.
 ## Stack
 - **Backend**: TypeScript, Express, Prisma (PostgreSQL), Zod, MJML + Handlebars, AWS SES SDK
 - **Frontend**: TypeScript, React, Vite, Tailwind, TanStack Query
-- **Auth**: jose (JWT), bcryptjs; **Tests**: Vitest + Supertest
+- **Auth**: Auth0 (`@auth0/auth0-react` + jose JWKS verification); **Tests**: Vitest + Supertest
 
 ## How it works
 - Each version stores a **JSON Schema** describing its render params.
@@ -42,7 +42,7 @@ mail by hitting `POST /:category/:template/:version`, e.g.
 
 | Surface | Who | Auth |
 |---------|-----|------|
-| Management UI + `/api/*` | humans (browser) | login → JWT in httpOnly cookie |
+| Management UI + `/api/*` | humans (browser) | Auth0 login → `Authorization: Bearer <access token>` |
 | Send API `/:category/:template/:version` | internal services | `X-Api-Key` (DB-backed key) |
 
 The send API is **not** gated by user login; it uses API keys created from the
@@ -62,9 +62,7 @@ dashboard. There is no env-based send secret.
    npm run prisma:migrate        # applies migrations
    npm run db:seed               # seeds accounts/password-recovery/v1
 
-   # set up the admin login (see "Auth" below)
-   npm run auth:hash -- "your-password"   # paste output into ADMIN_PASSWORD_HASH
-   #   also set ADMIN_USERNAME and a random JWT_SECRET in .env
+   # set AUTH0_DOMAIN / AUTH0_AUDIENCE / AUTH0_CLIENT_ID and a random JWT_SECRET in .env (see "Auth" below)
 
    npm run dev                   # http://localhost:4000
    ```
@@ -79,19 +77,32 @@ dashboard. There is no env-based send secret.
 
 ## Auth (management UI / API)
 
-Login is username + password against env-configured admin credentials. A
-successful login sets a signed JWT in an httpOnly cookie; `/api/*` (except
-`/api/auth/login`) requires it.
+Login is handled by Auth0 (Universal Login, database connection only, no social
+providers). The SPA obtains an access token for the API and sends it as
+`Authorization: Bearer`; every `/api/*` route except `GET /api/auth/config`
+requires it. The backend verifies RS256 tokens against the tenant JWKS and
+takes the user's email from the `email` claim (or any `*/email` claim added by
+a post-login Action).
 
 `.env`:
 ```
-JWT_SECRET=<long random string>
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD_HASH=<bcrypt hash>      # from: npm run auth:hash -- "your-password"
+AUTH0_DOMAIN=your-tenant.us.auth0.com
+AUTH0_AUDIENCE=https://ffaria/api        # identifier of the Auth0 API
+AUTH0_CLIENT_ID=<SPA application client id>
+JWT_SECRET=<long random string>          # encrypts stored sender credentials, not auth; rotating it invalidates them
 ```
 
-Endpoints: `POST /api/auth/login` `{username,password}`, `POST /api/auth/logout`,
-`GET /api/auth/me`.
+Auth0 dashboard checklist:
+- **API** with identifier `https://ffaria/api`.
+- **Application** of type *Single Page Application*. Allowed Callback URLs,
+  Allowed Logout URLs and Allowed Web Origins include `http://localhost:5173`
+  and the production origin. Refresh Token Rotation on. Under Connections, only
+  the Database connection is enabled.
+- **Database connection**: *Disable Sign Ups* on. Create users by hand.
+- **Action** (post-login) that adds the user's email to the access token
+  (already in place if you share the tenant with another product).
+
+Endpoints: `GET /api/auth/config` (public) → `{ domain, clientId, audience }`.
 
 ## API keys (send authorization)
 
@@ -127,9 +138,9 @@ issues; unpublished version → `409`; MJML render error → `500`. With
 
 ## Management API (used by the UI)
 
-All require a session cookie.
+All require an Auth0 access token (`Authorization: Bearer`).
 
-- `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me`
+- `GET /api/auth/config` (public)
 - `GET/POST /api/api-keys` · `POST /api/api-keys/:id/revoke` · `DELETE /api/api-keys/:id`
 - `GET/POST/PUT/DELETE /api/senders`
 - `GET/POST/PUT/DELETE /api/categories`
