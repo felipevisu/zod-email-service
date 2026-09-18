@@ -1,30 +1,33 @@
 const BASE = "/api";
 
+// Wired by <App> once Auth0 is ready: how to get a token, and what to do when
+// the API (or Auth0) says we are not logged in.
+let getToken: () => Promise<string> = () => Promise.reject(new Error("auth not ready"));
+let onUnauthorized: () => void = () => {};
+export function setAuthHandlers(h: { getToken: typeof getToken; onUnauthorized: typeof onUnauthorized }) {
+  getToken = h.getToken;
+  onUnauthorized = h.onUnauthorized;
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(BASE + path, {
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    ...init,
-  });
-  // A 401 on anything other than the login probe means the session is gone;
-  // let the auth layer drop back to the login screen.
-  if (res.status === 401 && !path.startsWith("/auth/login")) {
-    window.dispatchEvent(new Event("auth:unauthorized"));
+  let token: string;
+  try {
+    token = await getToken();
+  } catch {
+    onUnauthorized();
+    throw new ApiError(401, { error: "unauthenticated" });
   }
+  const res = await fetch(BASE + path, {
+    ...init,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...init?.headers },
+  });
+  // A 401 means the token was rejected; send the user back through Auth0.
+  if (res.status === 401) onUnauthorized();
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, body);
   return body as T;
 }
-
-export type AuthUser = { username: string };
-
-export const auth = {
-  me: () => req<AuthUser>("/auth/me"),
-  login: (username: string, password: string) =>
-    req<AuthUser>("/auth/login", { method: "POST", body: JSON.stringify({ username, password }) }),
-  logout: () => req<void>("/auth/logout", { method: "POST" }),
-};
 
 export class ApiError extends Error {
   constructor(public status: number, public body: any) {

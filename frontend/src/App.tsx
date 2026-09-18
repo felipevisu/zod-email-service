@@ -6,10 +6,11 @@ import SenderDetailPage from "./pages/SenderDetailPage";
 import LogsPage from "./pages/LogsPage";
 import ApiKeysPage from "./pages/ApiKeysPage";
 import LoginPage from "./pages/LoginPage";
-import { useAuth } from "./lib/auth";
+import { useAuth0 } from "@auth0/auth0-react";
+import { setAuthHandlers } from "./lib/api";
 
 function Nav() {
-  const { user, logout } = useAuth();
+  const { user, logout } = useAuth0();
   const cls = ({ isActive }: { isActive: boolean }) =>
     `px-3 py-2 rounded-md text-sm font-medium ${
       isActive ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-200"
@@ -30,9 +31,9 @@ function Nav() {
           API keys
         </NavLink>
         <div className="ml-auto flex items-center gap-3 text-sm text-slate-500">
-          <span className="hidden sm:inline">{user?.username}</span>
+          <span className="hidden sm:inline">{user?.email}</span>
           <button
-            onClick={() => logout()}
+            onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
             className="px-3 py-2 rounded-md font-medium text-slate-600 hover:bg-slate-200"
           >
             Sign out
@@ -44,9 +45,12 @@ function Nav() {
 }
 
 export default function App() {
-  const { user, loading } = useAuth();
+  const { isLoading, isAuthenticated, getAccessTokenSilently, loginWithRedirect } = useAuth0();
+  // Assigned during render (not in an effect) so child queries, whose effects
+  // run before this component's, always find the handlers in place.
+  setAuthHandlers({ getToken: () => getAccessTokenSilently() as Promise<string>, onUnauthorized: () => loginWithRedirect() });
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-400 text-sm">
         Loading…
@@ -54,7 +58,7 @@ export default function App() {
     );
   }
 
-  if (!user) return <LoginPage />;
+  if (!isAuthenticated) return <LoginPage />;
 
   return (
     <div className="min-h-screen">
