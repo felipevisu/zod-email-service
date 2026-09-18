@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { h, HttpError } from "../lib/http.js";
 import { generateApiKey } from "../lib/apiKeys.js";
+import type { SessionUser } from "../lib/auth.js";
 
 export const apiKeys = Router();
 
@@ -54,7 +55,7 @@ apiKeys.post(
     }
 
     const gen = generateApiKey();
-    const createdBy = (req as typeof req & { user?: { username: string } }).user?.username ?? null;
+    const createdBy = (req as typeof req & { user?: SessionUser }).user?.email ?? null;
 
     const key = await prisma.apiKey.create({
       data: {

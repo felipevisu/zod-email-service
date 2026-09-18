@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import { authedAgent } from "../helpers.js";
+import { TEST_EMAIL } from "../setup.js";
 
 const { prismaMock } = vi.hoisted(() => {
   const m = () => ({
@@ -58,7 +59,7 @@ describe("POST /api/api-keys", () => {
     const data = prismaMock.apiKey.create.mock.calls[0][0].data;
     expect(data.scope).toBe("ALL");
     expect(data.senderId).toBe("s1");
-    expect(data.createdBy).toBe("admin");
+    expect(data.createdBy).toBe(TEST_EMAIL);
     expect(data.templates.create).toEqual([]); // ALL stores no grants
     expect(data.hashedKey).toBeTruthy();
   });
