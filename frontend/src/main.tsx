@@ -26,6 +26,10 @@ fetch("/api/auth/config")
           domain={config.domain}
           clientId={config.clientId}
           useRefreshTokens
+          // With the default memory cache the refresh token is lost on every reload and the
+          // SDK falls back to a third-party-cookie iframe that modern browsers block, so
+          // users would see the login page on every reload.
+          cacheLocation="localstorage"
           authorizationParams={{ audience: config.audience, redirect_uri: window.location.origin }}
         >
           <QueryClientProvider client={queryClient}>

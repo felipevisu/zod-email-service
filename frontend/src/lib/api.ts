@@ -9,6 +9,33 @@ export function setAuthHandlers(h: { getToken: typeof getToken; onUnauthorized: 
   onUnauthorized = h.onUnauthorized;
 }
 
+const REDIRECT_STAMP = "auth:redirected";
+let redirecting = false;
+
+// Sends the user to Auth0 at most once per page load, and refuses to loop:
+// if the previous page load already redirected and we are still getting 401s,
+// the tenant and API disagree (audience/issuer) and another round trip won't help.
+function unauthorized(): never {
+  if (!redirecting) {
+    redirecting = true;
+    try {
+      if (sessionStorage.getItem(REDIRECT_STAMP)) {
+        sessionStorage.removeItem(REDIRECT_STAMP);
+        throw new ApiError(401, {
+          error: "auth_loop",
+          message: "Sign-in failed: the API rejected the token. Check AUTH0_AUDIENCE / AUTH0_DOMAIN.",
+        });
+      }
+      sessionStorage.setItem(REDIRECT_STAMP, "1");
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      // ignore storage failures (private mode, etc.) and fall through to redirect
+    }
+    onUnauthorized();
+  }
+  throw new ApiError(401, { error: "unauthenticated" });
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let token: string | undefined;
   try {
@@ -17,15 +44,19 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
     token = undefined;
   }
   if (!token) {
-    onUnauthorized();
-    throw new ApiError(401, { error: "unauthenticated" });
+    unauthorized();
   }
   const res = await fetch(BASE + path, {
     ...init,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...init?.headers },
   });
   // A 401 means the token was rejected; send the user back through Auth0.
-  if (res.status === 401) onUnauthorized();
+  if (res.status === 401) unauthorized();
+  try {
+    sessionStorage.removeItem(REDIRECT_STAMP);
+  } catch {
+    // ignore storage failures
+  }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, body);

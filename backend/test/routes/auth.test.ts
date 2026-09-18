@@ -123,4 +123,16 @@ describe("GET /api/auth/config", () => {
       audience: "https://ffaria/api",
     });
   });
+
+  it("500s auth_misconfigured when an AUTH0_* variable is missing", async () => {
+    const saved = process.env.AUTH0_CLIENT_ID;
+    delete process.env.AUTH0_CLIENT_ID;
+    try {
+      const res = await request(app).get("/api/auth/config");
+      expect(res.status).toBe(500);
+      expect(res.body.error).toBe("auth_misconfigured");
+    } finally {
+      process.env.AUTH0_CLIENT_ID = saved;
+    }
+  });
 });

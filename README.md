@@ -93,11 +93,12 @@ JWT_SECRET=<long random string>          # encrypts stored sender credentials, n
 ```
 
 Auth0 dashboard checklist:
-- **API** with identifier `https://ffaria/api`.
+- **API** with identifier `https://ffaria/api`. *Allow Offline Access* on (the
+  SPA requests refresh tokens).
 - **Application** of type *Single Page Application*. Allowed Callback URLs,
   Allowed Logout URLs and Allowed Web Origins include `http://localhost:5173`
-  and the production origin. Refresh Token Rotation on. Under Connections, only
-  the Database connection is enabled.
+  and the production origin. Refresh Token Rotation on. Token cache is
+  localStorage. Under Connections, only the Database connection is enabled.
 - **Database connection**: *Disable Sign Ups* on. Create users by hand.
 - **Action** (post-login) that adds the user's email to the access token
   (already in place if you share the tenant with another product).
@@ -138,7 +139,7 @@ issues; unpublished version → `409`; MJML render error → `500`. With
 
 ## Management API (used by the UI)
 
-All require an Auth0 access token (`Authorization: Bearer`).
+All except `GET /api/auth/config` require an Auth0 access token (`Authorization: Bearer`).
 
 - `GET /api/auth/config` (public)
 - `GET/POST /api/api-keys` · `POST /api/api-keys/:id/revoke` · `DELETE /api/api-keys/:id`
