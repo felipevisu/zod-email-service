@@ -48,7 +48,7 @@ export default function App() {
   const { isLoading, isAuthenticated, getAccessTokenSilently, loginWithRedirect } = useAuth0();
   // Assigned during render (not in an effect) so child queries, whose effects
   // run before this component's, always find the handlers in place.
-  setAuthHandlers({ getToken: () => getAccessTokenSilently() as Promise<string>, onUnauthorized: () => loginWithRedirect() });
+  setAuthHandlers({ getToken: () => getAccessTokenSilently(), onUnauthorized: () => loginWithRedirect() });
 
   if (isLoading) {
     return (

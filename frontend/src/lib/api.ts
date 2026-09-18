@@ -2,7 +2,7 @@ const BASE = "/api";
 
 // Wired by <App> once Auth0 is ready: how to get a token, and what to do when
 // the API (or Auth0) says we are not logged in.
-let getToken: () => Promise<string> = () => Promise.reject(new Error("auth not ready"));
+let getToken: () => Promise<string | undefined> = () => Promise.reject(new Error("auth not ready"));
 let onUnauthorized: () => void = () => {};
 export function setAuthHandlers(h: { getToken: typeof getToken; onUnauthorized: typeof onUnauthorized }) {
   getToken = h.getToken;
@@ -10,10 +10,13 @@ export function setAuthHandlers(h: { getToken: typeof getToken; onUnauthorized: 
 }
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  let token: string;
+  let token: string | undefined;
   try {
     token = await getToken();
   } catch {
+    token = undefined;
+  }
+  if (!token) {
     onUnauthorized();
     throw new ApiError(401, { error: "unauthenticated" });
   }
