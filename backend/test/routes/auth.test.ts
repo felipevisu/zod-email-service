@@ -112,3 +112,15 @@ describe("POST /api/api-keys createdBy", () => {
     expect(prismaMock.apiKey.create.mock.calls[0][0].data.createdBy).toBe(TEST_EMAIL);
   });
 });
+
+describe("GET /api/auth/config", () => {
+  it("is public and returns the Auth0 settings", async () => {
+    const res = await request(app).get("/api/auth/config");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      domain: "test.auth0.com",
+      clientId: "test-client-id",
+      audience: "https://ffaria/api",
+    });
+  });
+});

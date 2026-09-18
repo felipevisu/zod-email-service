@@ -25,11 +25,12 @@ services:
       # Same single service Railway runs: backend + built UI on one port.
       DATABASE_URL: postgresql://mail:mail@db:5432/maildb
       PORT: 4000
-      # Local login: admin / admin. ADMIN_PASSWORD_HASH is bcrypt('admin');
-      # the $ chars are doubled ($$) so compose doesn't interpolate them.
+      # Encrypts sender credentials at rest (see lib/crypto.ts).
       JWT_SECRET: ${JWT_SECRET:-dev-local-secret-change-me}
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-$$2b$$10$$npP76KyLu0u6O0Y.yRxGt.ydNUNNCd.WJAQNvU45J3itwI3YMUlSi}
+      # Auth0 (see README "Auth"). Set these in your shell or a .env next to this file.
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://ffaria/api}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-}
       # Don't hit real SES locally; sends return { dryRun: true }.
       SES_DRY_RUN: ${SES_DRY_RUN:-true}
       # AWS creds, only needed when SES_DRY_RUN=false.

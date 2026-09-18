@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import cookieParser from "cookie-parser";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { errorMiddleware } from "./lib/http.js";
@@ -18,11 +17,10 @@ export function createApp() {
   const app = express();
   app.use(cors({ credentials: true }));
   app.use(express.json({ limit: "2mb" }));
-  app.use(cookieParser());
 
   app.get("/health", (_req, res) => res.json({ ok: true }));
 
-  // Auth endpoints (login/logout are open; /me self-checks the session).
+  // Public: the SPA fetches its Auth0 settings here before logging in.
   app.use("/api/auth", auth);
 
   // Everything else under /api requires a logged-in user (the UI).
