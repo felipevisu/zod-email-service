@@ -9,38 +9,39 @@ import LoginPage from "./pages/LoginPage";
 import { useAuth0 } from "@auth0/auth0-react";
 import { setAuthHandlers } from "./lib/api";
 
-function Nav() {
+const navItem = ({ isActive }: { isActive: boolean }) =>
+  `flex items-center h-8 px-2.5 rounded-md text-[13px] font-medium transition-colors ${
+    isActive
+      ? "bg-gradient-to-b from-white to-neutral-100 text-neutral-900 shadow-[inset_0_1px_0_white,0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.06)]"
+      : "text-neutral-500 hover:bg-black/[0.04] hover:text-neutral-800"
+  }`;
+
+function Sidebar() {
   const { user, logout } = useAuth0();
-  const cls = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-2 rounded-md text-sm font-medium ${
-      isActive ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-200"
-    }`;
   return (
-    <header className="border-b bg-white">
-      <div className="mx-auto max-w-6xl px-4 h-14 flex items-center gap-2">
-        <Link to="/" className="font-bold text-indigo-700 mr-4">
-          ✉ Email Service
-        </Link>
-        <NavLink to="/" end className={cls}>
-          Senders
-        </NavLink>
-        <NavLink to="/logs" className={cls}>
-          Logs
-        </NavLink>
-        <NavLink to="/api-keys" className={cls}>
-          API keys
-        </NavLink>
-        <div className="ml-auto flex items-center gap-3 text-sm text-slate-500">
-          <span className="hidden sm:inline">{user?.email}</span>
-          <button
-            onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
-            className="px-3 py-2 rounded-md font-medium text-slate-600 hover:bg-slate-200"
-          >
-            Sign out
-          </button>
-        </div>
+    <aside className="w-60 shrink-0 h-screen sticky top-0 flex flex-col bg-neutral-50 border-r border-black/[0.06] p-3">
+      <Link to="/" className="flex items-center gap-2 px-1.5 h-9 mb-4">
+        <span className="grid place-items-center size-6 rounded-md bg-neutral-800 text-neutral-50 text-xs">✉</span>
+        <span className="font-semibold tracking-tight text-neutral-900">Email Service</span>
+      </Link>
+      <nav className="flex flex-col gap-0.5">
+        <NavLink to="/" end className={navItem}>Senders</NavLink>
+        <NavLink to="/logs" className={navItem}>Logs</NavLink>
+        <NavLink to="/api-keys" className={navItem}>API keys</NavLink>
+      </nav>
+      <div className="mt-auto border-t border-black/[0.06] pt-3 px-1.5 flex items-center gap-2">
+        <span className="grid place-items-center size-7 rounded-full bg-neutral-200 text-neutral-700 text-xs font-medium uppercase">
+          {user?.email?.[0] ?? "?"}
+        </span>
+        <span className="flex-1 truncate text-xs text-neutral-500">{user?.email}</span>
+        <button
+          onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+          className="text-xs font-medium text-neutral-500 hover:text-neutral-900"
+        >
+          Sign out
+        </button>
       </div>
-    </header>
+    </aside>
   );
 }
 
@@ -52,7 +53,7 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-slate-400 text-sm">
+      <div className="min-h-screen flex items-center justify-center text-neutral-400 text-sm">
         Loading…
       </div>
     );
@@ -61,9 +62,9 @@ export default function App() {
   if (!isAuthenticated) return <LoginPage />;
 
   return (
-    <div className="min-h-screen">
-      <Nav />
-      <main className="mx-auto max-w-6xl px-4 py-6">
+    <div className="flex min-h-screen">
+      <Sidebar />
+      <main className="flex-1 min-w-0 px-8 py-6 max-w-6xl">
         <Routes>
           <Route path="/" element={<SendersPage />} />
           <Route path="/senders/:senderId" element={<SenderDetailPage />} />

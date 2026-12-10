@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+@layer base {
+  *, ::before, ::after {
+    border-color: rgb(0 0 0 / 0.08);
+  }
+  body {
+    @apply bg-white text-neutral-800 antialiased text-[14px];
+  }
+  h1, h2, h3, h4 {
+    @apply font-semibold tracking-tight text-neutral-900;
+  }
 }

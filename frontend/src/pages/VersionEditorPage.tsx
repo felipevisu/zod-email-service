@@ -82,16 +82,16 @@ export default function VersionEditorPage() {
     onSuccess: (r) => setPreview(r),
   });
 
-  if (isLoading || !version) return <p className="text-slate-400">Loading…</p>;
+  if (isLoading || !version) return <p className="text-neutral-400">Loading…</p>;
 
   return (
     <div className="space-y-5">
       <div className="flex items-start justify-between">
         <div>
-          <Link to={`/templates/${version.templateId}`} className="text-sm text-indigo-600">
+          <Link to={`/templates/${version.templateId}`} className="text-sm text-neutral-500 hover:text-neutral-900">
             ← {version.template?.name}
           </Link>
-          <h1 className="text-2xl font-bold mt-1 flex items-center gap-2">
+          <h1 className="text-xl font-semibold tracking-tight mt-1 flex items-center gap-2">
             v{version.version}
             <Badge color={isPublished ? "green" : "amber"}>{version.status}</Badge>
           </h1>
@@ -122,7 +122,7 @@ export default function VersionEditorPage() {
         <div className="space-y-5">
           <Card className="p-4 space-y-3">
             {version.template?.category?.sender && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-neutral-500">
                 Sends via <span className="font-medium">{version.template.category.sender.email}</span>{" "}
                 (from category {version.template.category.name})
               </p>
@@ -138,13 +138,13 @@ export default function VersionEditorPage() {
 
           <Card className="p-4">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-sm text-slate-600">
+              <h3 className="font-semibold text-sm text-neutral-600">
                 Schema registry — render parameters
               </h3>
               {schemaLocked && <Badge color="green">frozen</Badge>}
             </div>
             {schemaLocked ? (
-              <pre className="text-xs bg-slate-50 p-3 rounded overflow-auto">
+              <pre className="text-xs bg-neutral-50 p-3 rounded overflow-auto">
                 {JSON.stringify(jsonSchema, null, 2)}
               </pre>
             ) : (
@@ -153,7 +153,7 @@ export default function VersionEditorPage() {
           </Card>
 
           <Card className="p-4">
-            <h3 className="font-semibold text-sm text-slate-600 mb-2">MJML source</h3>
+            <h3 className="font-semibold text-sm text-neutral-600 mb-2">MJML source</h3>
             <textarea
               value={mjml}
               onChange={(e) => setMjml(e.target.value)}
@@ -168,7 +168,7 @@ export default function VersionEditorPage() {
         <div className="space-y-5">
           <Card className="p-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-sm text-slate-600">Sample data (JSON)</h3>
+              <h3 className="font-semibold text-sm text-neutral-600">Sample data (JSON)</h3>
               <Button variant="ghost" onClick={() => doPreview.mutate()} disabled={doPreview.isPending}>
                 {doPreview.isPending ? "Rendering…" : "Render preview"}
               </Button>
@@ -185,11 +185,11 @@ export default function VersionEditorPage() {
           </Card>
 
           <Card className="p-4">
-            <h3 className="font-semibold text-sm text-slate-600 mb-2">Preview</h3>
+            <h3 className="font-semibold text-sm text-neutral-600 mb-2">Preview</h3>
             {preview ? (
               <>
-                <div className="text-xs text-slate-500 mb-2">
-                  Subject: <span className="font-medium text-slate-700">{preview.subject}</span>
+                <div className="text-xs text-neutral-500 mb-2">
+                  Subject: <span className="font-medium text-neutral-700">{preview.subject}</span>
                 </div>
                 {preview.errors.length > 0 && (
                   <pre className="text-xs text-amber-700 bg-amber-50 p-2 rounded mb-2">
@@ -203,7 +203,7 @@ export default function VersionEditorPage() {
                 />
               </>
             ) : (
-              <p className="text-slate-400 text-sm">Render to see the email.</p>
+              <p className="text-neutral-400 text-sm">Render to see the email.</p>
             )}
           </Card>
         </div>

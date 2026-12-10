@@ -6,13 +6,13 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" }) {
   const styles = {
-    primary: "bg-indigo-600 text-white hover:bg-indigo-700",
-    ghost: "bg-slate-100 text-slate-700 hover:bg-slate-200",
-    danger: "bg-red-50 text-red-700 hover:bg-red-100",
+    primary: "bg-neutral-800 text-neutral-50 shadow-sm hover:bg-neutral-700",
+    ghost: "border bg-white text-neutral-700 shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-black/[0.04]",
+    danger: "border border-red-500/20 bg-white text-red-600 hover:bg-red-50",
   }[variant];
   return (
     <button
-      className={`px-3 py-1.5 rounded-md text-sm font-medium disabled:opacity-50 ${styles} ${className}`}
+      className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[13px] font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/40 ${styles} ${className}`}
       {...props}
     />
   );
@@ -22,7 +22,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 ${props.className ?? ""}`}
+      className={`w-full h-8 border border-black/10 bg-white rounded-md px-2.5 text-[13px] placeholder:text-neutral-400 transition-shadow focus:outline-none focus:border-neutral-400 focus:ring-2 focus:ring-neutral-400/20 ${props.className ?? ""}`}
     />
   );
 }
@@ -30,32 +30,32 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-xs font-medium text-slate-500 mb-1">{label}</span>
+      <span className="block text-xs font-medium text-neutral-600 mb-1.5">{label}</span>
       {children}
     </label>
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`bg-white border rounded-lg shadow-sm ${className}`}>{children}</div>;
+  return <div className={`bg-white border rounded-lg shadow-[0_1px_2px_rgb(0_0_0/0.04)] ${className}`}>{children}</div>;
 }
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/20 backdrop-blur-[1px] flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-lg shadow-xl w-full max-w-lg p-5"
+        className="bg-white border rounded-xl shadow-[0_10px_28px_rgb(0_0_0/0.18),0_1px_2px_rgb(0_0_0/0.1)] w-full max-w-lg p-5"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={title}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-lg">{title}</h2>
-          <button className="text-slate-400 hover:text-slate-600 text-xl leading-none" onClick={onClose} aria-label="Close">
+          <h2 className="text-base">{title}</h2>
+          <button className="text-neutral-400 hover:text-neutral-600 text-xl leading-none" onClick={onClose} aria-label="Close">
             ×
           </button>
         </div>
@@ -67,12 +67,18 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 
 export function Badge({ children, color = "slate" }: { children: ReactNode; color?: "slate" | "green" | "amber" | "red" | "blue" | "purple" }) {
   const c = {
-    slate: "bg-slate-100 text-slate-600",
-    green: "bg-green-100 text-green-700",
-    amber: "bg-amber-100 text-amber-700",
-    red: "bg-red-100 text-red-700",
-    blue: "bg-blue-100 text-blue-700",
-    purple: "bg-purple-100 text-purple-700",
+    slate: "bg-neutral-400",
+    green: "bg-emerald-500",
+    amber: "bg-amber-500",
+    red: "bg-red-500",
+    blue: "bg-blue-500",
+    purple: "bg-violet-500",
   }[color];
-  return <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${c}`}>{children}</span>;
+  // Kaneo-style chip: hairline border, neutral text, colored status dot.
+  return (
+    <span className="inline-flex items-center gap-1.5 h-5 px-1.5 rounded-[0.45rem] border border-black/10 text-[11px] font-medium text-neutral-700 whitespace-nowrap">
+      {color !== "slate" && <span className={`size-1.5 rounded-full ${c}`} />}
+      {children}
+    </span>
+  );
 }

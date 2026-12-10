@@ -57,7 +57,7 @@ export function SchemaBuilder({
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-[1fr_120px_120px_70px_32px] gap-2 text-xs font-medium text-slate-400 px-1">
+      <div className="grid grid-cols-[1fr_120px_120px_70px_32px] gap-2 text-xs font-medium text-neutral-400 px-1">
         <span>Parameter</span>
         <span>Type</span>
         <span>Format</span>
@@ -101,7 +101,7 @@ export function SchemaBuilder({
           />
           <button
             onClick={() => remove(i)}
-            className="text-slate-400 hover:text-red-600 text-lg leading-none"
+            className="text-neutral-400 hover:text-red-600 text-lg leading-none"
             title="Remove"
           >
             ×

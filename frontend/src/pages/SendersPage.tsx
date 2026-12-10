@@ -59,7 +59,7 @@ function SenderModal({ sender, onClose }: { sender: Sender | null; onClose: () =
           <div className="w-40">
             <Field label="Provider">
               <select
-                className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"
+                className="w-full border border-neutral-300 rounded-md px-3 py-2 text-sm bg-white"
                 value={provider}
                 onChange={(e) => setProvider(e.target.value as SenderProvider)}
               >
@@ -95,7 +95,7 @@ function SenderModal({ sender, onClose }: { sender: Sender | null; onClose: () =
             <Input type="password" placeholder="re_…" value={apiKey} onChange={(e) => setApiKey(e.target.value)} />
           </Field>
         )}
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-neutral-400">
           {editing
             ? sender.hasCredentials
               ? "Leave credential fields blank to keep the stored credentials."
@@ -139,29 +139,29 @@ export default function SendersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Senders</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Senders</h1>
         <Button onClick={() => setModal("new")}>Add sender</Button>
       </div>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-neutral-500">
         SES senders must be verified identities in their region. Resend senders need a verified
         domain in Resend.
       </p>
 
       {isLoading ? (
-        <p className="text-slate-400">Loading…</p>
+        <p className="text-neutral-400">Loading…</p>
       ) : (
         <div className="space-y-2">
           {senders.map((s) => (
-            <Card key={s.id} className="p-3 flex items-center justify-between hover:border-indigo-400 transition">
+            <Card key={s.id} className="p-3 flex items-center justify-between hover:border-black/20 transition">
               <Link to={`/senders/${s.id}`} className="flex items-center gap-2 flex-1 min-w-0">
                 <Badge color={s.provider === "RESEND" ? "purple" : "blue"}>{s.provider}</Badge>
                 <span className="font-semibold">{s.name}</span>{" "}
-                <span className="text-slate-500">&lt;{s.email}&gt;</span>
-                {s.provider === "SES" && <span className="text-xs text-slate-400">{s.region}</span>}
+                <span className="text-neutral-500">&lt;{s.email}&gt;</span>
+                {s.provider === "SES" && <span className="text-xs text-neutral-400">{s.region}</span>}
                 {s.hasCredentials ? (
                   <Badge color="green">credentials set</Badge>
                 ) : (
-                  <span className="text-xs text-slate-400">no credentials</span>
+                  <span className="text-xs text-neutral-400">no credentials</span>
                 )}
               </Link>
               <div className="flex gap-2">
@@ -174,7 +174,7 @@ export default function SendersPage() {
               </div>
             </Card>
           ))}
-          {senders.length === 0 && <p className="text-slate-400">No senders yet.</p>}
+          {senders.length === 0 && <p className="text-neutral-400">No senders yet.</p>}
         </div>
       )}
 

@@ -10,8 +10,8 @@ type StatusFilter = "" | "SENT" | "FAILED";
 function StatCard({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <Card className="p-4 flex-1">
-      <div className={`text-2xl font-bold ${color}`}>{value.toLocaleString()}</div>
-      <div className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</div>
+      <div className={`text-xl font-semibold tracking-tight ${color}`}>{value.toLocaleString()}</div>
+      <div className="text-xs font-medium text-neutral-500 uppercase tracking-wide">{label}</div>
     </Card>
   );
 }
@@ -30,11 +30,11 @@ function LogRow({ log }: { log: EmailLog }) {
           {failed ? <Badge color="red">FAILED</Badge> : <Badge color="green">SENT</Badge>}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-medium truncate">{log.subject || <span className="text-slate-400">(no subject)</span>}</div>
-          <div className="text-xs text-slate-500 truncate">
-            {log.to.join(", ") || <span className="text-slate-400">(no recipient)</span>}
+          <div className="font-medium truncate">{log.subject || <span className="text-neutral-400">(no subject)</span>}</div>
+          <div className="text-xs text-neutral-500 truncate">
+            {log.to.join(", ") || <span className="text-neutral-400">(no recipient)</span>}
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-xs text-neutral-400 mt-0.5">
             {log.category}/{log.template}/v{log.version}
             {log.senderEmail ? ` · ${log.senderEmail}` : ""}
             {log.dryRun ? " · dry-run" : ""}
@@ -43,26 +43,26 @@ function LogRow({ log }: { log: EmailLog }) {
             <div className="text-xs text-red-600 mt-0.5">{log.errorCode}</div>
           )}
         </div>
-        <div className="text-xs text-slate-400 whitespace-nowrap">{fmt(log.createdAt)}</div>
+        <div className="text-xs text-neutral-400 whitespace-nowrap">{fmt(log.createdAt)}</div>
       </button>
       {open && (
-        <div className="mt-3 border-t pt-3 text-xs space-y-1 text-slate-600">
+        <div className="mt-3 border-t pt-3 text-xs space-y-1 text-neutral-600">
           {log.messageId && (
             <div>
-              <span className="text-slate-400">Message ID: </span>
+              <span className="text-neutral-400">Message ID: </span>
               <span className="font-mono">{log.messageId}</span>
             </div>
           )}
           {log.errorDetail && (
             <div>
-              <span className="text-slate-400">Error detail:</span>
-              <pre className="mt-1 bg-slate-50 border rounded p-2 overflow-x-auto whitespace-pre-wrap">
+              <span className="text-neutral-400">Error detail:</span>
+              <pre className="mt-1 bg-neutral-50 border rounded p-2 overflow-x-auto whitespace-pre-wrap">
                 {log.errorDetail}
               </pre>
             </div>
           )}
           <div>
-            <span className="text-slate-400">Recipients: </span>
+            <span className="text-neutral-400">Recipients: </span>
             {log.to.join(", ") || "—"}
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function LogsPage() {
         setPage(0);
       }}
       className={`px-3 py-1.5 rounded-md text-sm font-medium ${
-        status === value ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+        status === value ? "bg-neutral-800 text-white" : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
       }`}
     >
       {label}
@@ -126,12 +126,12 @@ export default function LogsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Email log</h1>
-        <p className="text-sm text-slate-500">Every send attempt through the public API, including failures.</p>
+        <h1 className="text-xl font-semibold tracking-tight">Email log</h1>
+        <p className="text-sm text-neutral-500">Every send attempt through the public API, including failures.</p>
       </div>
 
       <div className="flex gap-3">
-        <StatCard label="Total" value={stats?.total ?? 0} color="text-slate-800" />
+        <StatCard label="Total" value={stats?.total ?? 0} color="text-neutral-800" />
         <StatCard label="Sent" value={stats?.sent ?? 0} color="text-green-600" />
         <StatCard label="Failed" value={stats?.failed ?? 0} color="text-red-600" />
       </div>
@@ -143,7 +143,7 @@ export default function LogsPage() {
           {tab("FAILED", "Failed")}
         </div>
         <select
-          className="border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"
+          className="border border-neutral-300 rounded-md px-3 py-2 text-sm bg-white"
           value={sender}
           onChange={(e) => {
             setSender(e.target.value);
@@ -178,7 +178,7 @@ export default function LogsPage() {
               setPage(0);
             }}
           />
-          <span className="text-slate-400 text-sm">→</span>
+          <span className="text-neutral-400 text-sm">→</span>
           <Input
             type="date"
             className="w-auto"
@@ -205,9 +205,9 @@ export default function LogsPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-slate-400">Loading…</p>
+        <p className="text-neutral-400">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="text-slate-400">No emails logged yet.</p>
+        <p className="text-neutral-400">No emails logged yet.</p>
       ) : (
         <div className="space-y-2">
           {items.map((log) => (
@@ -218,7 +218,7 @@ export default function LogsPage() {
 
       {pages > 1 && (
         <div className="flex items-center justify-between">
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-neutral-500">
             {page * PAGE + 1}–{Math.min((page + 1) * PAGE, total)} of {total}
           </span>
           <div className="flex gap-2">

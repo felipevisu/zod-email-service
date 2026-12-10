@@ -30,23 +30,23 @@ function SendDocs({ version, base }: { version: Version; base: string }) {
 
   return (
     <Card className="p-4 space-y-4">
-      <h2 className="font-semibold text-slate-600">How to send (v{version.version})</h2>
-      <p className="text-sm text-slate-500">
-        Authenticate with an <Link to="/api-keys" className="text-indigo-600">API key</Link> belonging
+      <h2 className="font-semibold text-neutral-600">How to send (v{version.version})</h2>
+      <p className="text-sm text-neutral-500">
+        Authenticate with an <Link to="/api-keys" className="text-neutral-500 hover:text-neutral-900">API key</Link> belonging
         to this template's sender, via the <code>x-api-key</code> header (or{" "}
         <code>Authorization: Bearer</code>). The key identifies the sender, so slugs only need to be
         unique within it.
         <code className="ml-1">to</code> accepts a string or an array of emails.
       </p>
 
-      <pre className="bg-slate-900 text-slate-100 text-xs rounded p-3 overflow-x-auto">{curl}</pre>
+      <pre className="bg-neutral-900 text-neutral-100 text-xs rounded p-3 overflow-x-auto">{curl}</pre>
 
       {props.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-slate-600 mb-1">data parameters</h3>
+          <h3 className="text-sm font-semibold text-neutral-600 mb-1">data parameters</h3>
           <table className="text-xs w-full">
             <thead>
-              <tr className="text-left text-slate-400">
+              <tr className="text-left text-neutral-400">
                 <th className="pr-4 font-medium">name</th>
                 <th className="pr-4 font-medium">type</th>
                 <th className="pr-4 font-medium">required</th>
@@ -55,11 +55,11 @@ function SendDocs({ version, base }: { version: Version; base: string }) {
             </thead>
             <tbody>
               {props.map(([name, p]) => (
-                <tr key={name} className="border-t border-slate-100">
+                <tr key={name} className="border-t border-neutral-100">
                   <td className="pr-4 py-1 font-mono">{name}</td>
                   <td className="pr-4 py-1">{p.type ?? "any"}{p.format ? ` (${p.format})` : ""}</td>
                   <td className="pr-4 py-1">{required.includes(name) ? "yes" : "no"}</td>
-                  <td className="py-1 text-slate-500">{p.description ?? ""}</td>
+                  <td className="py-1 text-neutral-500">{p.description ?? ""}</td>
                 </tr>
               ))}
             </tbody>
@@ -68,8 +68,8 @@ function SendDocs({ version, base }: { version: Version; base: string }) {
       )}
 
       <div>
-        <h3 className="text-sm font-semibold text-slate-600 mb-1">Response — 200</h3>
-        <pre className="bg-slate-50 text-xs rounded p-3 overflow-x-auto">{JSON.stringify(
+        <h3 className="text-sm font-semibold text-neutral-600 mb-1">Response — 200</h3>
+        <pre className="bg-neutral-50 text-xs rounded p-3 overflow-x-auto">{JSON.stringify(
           {
             ok: true,
             messageId: "0100019...-...",
@@ -80,7 +80,7 @@ function SendDocs({ version, base }: { version: Version; base: string }) {
           null,
           2
         )}</pre>
-        <p className="text-xs text-slate-500 mt-2">
+        <p className="text-xs text-neutral-500 mt-2">
           Errors: <code>401 invalid_api_key</code>, <code>403 template_not_authorized</code>,{" "}
           <code>404 email_version_not_found</code>, <code>409 version_not_published</code>,{" "}
           <code>422 validation_error</code> (with <code>issues</code>). All as{" "}
@@ -142,7 +142,7 @@ export default function TemplateDetailPage() {
     if (window.confirm(warning)) deleteVersion.mutate(v.id);
   }
 
-  if (isLoading || !template) return <p className="text-slate-400">Loading…</p>;
+  if (isLoading || !template) return <p className="text-neutral-400">Loading…</p>;
 
   const base = `/${template.category?.slug}/${template.slug}`;
   // Document the newest published version; fall back to the newest draft.
@@ -151,11 +151,11 @@ export default function TemplateDetailPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to={`/senders/${template.category?.senderId}`} className="text-sm text-indigo-600">
+        <Link to={`/senders/${template.category?.senderId}`} className="text-sm text-neutral-500 hover:text-neutral-900">
           ← {template.category?.name}
         </Link>
         <div className="flex items-center justify-between mt-1">
-          <h1 className="text-2xl font-bold">{template.name}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{template.name}</h1>
           <div className="flex gap-2">
             <Button
               variant="ghost"
@@ -178,11 +178,11 @@ export default function TemplateDetailPage() {
             </Button>
           </div>
         </div>
-        <code className="text-xs text-slate-400">{base}</code>
+        <code className="text-xs text-neutral-400">{base}</code>
       </div>
 
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-slate-600">Versions</h2>
+        <h2 className="font-semibold text-neutral-600">Versions</h2>
         <Button onClick={() => createVersion.mutate()} disabled={createVersion.isPending}>
           {latest ? "New version (clone latest)" : "Create first version"}
         </Button>
@@ -196,9 +196,9 @@ export default function TemplateDetailPage() {
                 <span className="font-mono font-semibold">v{v.version}</span>
                 <Badge color={v.status === "PUBLISHED" ? "green" : "amber"}>{v.status}</Badge>
               </div>
-              <div className="text-sm text-slate-500 mt-1">{v.subject || <em>no subject</em>}</div>
+              <div className="text-sm text-neutral-500 mt-1">{v.subject || <em>no subject</em>}</div>
               {v.status === "PUBLISHED" && (
-                <code className="text-xs text-indigo-600">
+                <code className="text-xs text-neutral-500 hover:text-neutral-900">
                   POST {base}/v{v.version}
                 </code>
               )}
@@ -214,7 +214,7 @@ export default function TemplateDetailPage() {
           </Card>
         ))}
         {(template.versions ?? []).length === 0 && (
-          <p className="text-slate-400">No versions yet. Create the first one.</p>
+          <p className="text-neutral-400">No versions yet. Create the first one.</p>
         )}
       </div>
 

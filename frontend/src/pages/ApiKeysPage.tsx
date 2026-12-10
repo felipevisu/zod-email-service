@@ -19,7 +19,7 @@ function CreatedKeyModal({ created, onClose }: { created: CreatedApiKey; onClose
           Copy this key now — it is shown <strong>only once</strong> and cannot be retrieved again.
         </p>
         <div className="flex gap-2">
-          <code className="flex-1 bg-slate-100 rounded-md px-3 py-2 text-xs break-all">{created.key}</code>
+          <code className="flex-1 bg-neutral-100 rounded-md px-3 py-2 text-xs break-all">{created.key}</code>
           <Button
             onClick={() => {
               navigator.clipboard.writeText(created.key).then(() => setCopied(true));
@@ -102,15 +102,15 @@ export default function ApiKeysPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">API keys</h1>
-      <p className="text-sm text-slate-500">
+      <h1 className="text-xl font-semibold tracking-tight">API keys</h1>
+      <p className="text-sm text-neutral-500">
         Keys authorize internal services to call the send API. Each key belongs to one sender and can
         only send that sender's templates — all of them, or a specific set. Scope is fixed once
         created — to change it, revoke and create a new key.
       </p>
 
       <Card className="p-4 space-y-4">
-        <h2 className="font-semibold text-sm text-slate-600">Create key</h2>
+        <h2 className="font-semibold text-sm text-neutral-600">Create key</h2>
         <div className="flex gap-3 items-end flex-wrap">
           <div className="flex-1 min-w-[220px]">
             <Field label="Name">
@@ -152,11 +152,11 @@ export default function ApiKeysPage() {
 
         {scope === "SELECTED" && (
           <div>
-            <span className="block text-xs font-medium text-slate-500 mb-1">Templates</span>
+            <span className="block text-xs font-medium text-neutral-500 mb-1">Templates</span>
             <div className="max-h-48 overflow-auto border rounded-md p-2 space-y-1">
-              {!senderId && <p className="text-sm text-slate-400 px-1">Select a sender first.</p>}
+              {!senderId && <p className="text-sm text-neutral-400 px-1">Select a sender first.</p>}
               {senderId && senderTemplates.length === 0 && (
-                <p className="text-sm text-slate-400 px-1">This sender has no templates yet.</p>
+                <p className="text-sm text-neutral-400 px-1">This sender has no templates yet.</p>
               )}
               {senderTemplates.map((t) => (
                 <label key={t.id} className="flex items-center gap-2 text-sm px-1 py-0.5">
@@ -166,7 +166,7 @@ export default function ApiKeysPage() {
                     onChange={() => toggleTemplate(t.id)}
                   />
                   <span className="font-medium">{t.name}</span>
-                  <span className="text-slate-400">
+                  <span className="text-neutral-400">
                     {t.category?.slug}/{t.slug}
                   </span>
                 </label>
@@ -200,7 +200,7 @@ export default function ApiKeysPage() {
       </Card>
 
       {isLoading ? (
-        <p className="text-slate-400">Loading…</p>
+        <p className="text-neutral-400">Loading…</p>
       ) : (
         <div className="space-y-2">
           {keys.map((k) => (
@@ -213,9 +213,9 @@ export default function ApiKeysPage() {
                     <Badge color={k.scope === "ALL" ? "slate" : "amber"}>
                       {k.scope === "ALL" ? "All templates" : "Selected"}
                     </Badge>
-                    {k.sender && <span className="text-xs text-slate-500">{k.sender.name}</span>}
+                    {k.sender && <span className="text-xs text-neutral-500">{k.sender.name}</span>}
                   </div>
-                  <div className="text-xs text-slate-400 mt-1">
+                  <div className="text-xs text-neutral-400 mt-1">
                     <code>{k.hint}</code>
                     {" · "}
                     {k.expiresAt ? `expires ${new Date(k.expiresAt).toLocaleDateString()}` : "permanent"}
@@ -223,7 +223,7 @@ export default function ApiKeysPage() {
                     {k.lastUsedAt ? `last used ${new Date(k.lastUsedAt).toLocaleString()}` : "never used"}
                   </div>
                   {k.scope === "SELECTED" && (
-                    <div className="text-xs text-slate-500 mt-1">
+                    <div className="text-xs text-neutral-500 mt-1">
                       {k.templates.map((t) => `${t.template.slug}`).join(", ") || "—"}
                     </div>
                   )}
@@ -241,7 +241,7 @@ export default function ApiKeysPage() {
               </div>
             </Card>
           ))}
-          {keys.length === 0 && <p className="text-slate-400">No API keys yet.</p>}
+          {keys.length === 0 && <p className="text-neutral-400">No API keys yet.</p>}
         </div>
       )}
 
