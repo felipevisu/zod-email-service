@@ -119,6 +119,21 @@ export default function TemplateDetailPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["template", templateId] }),
   });
 
+  const renameTemplate = useMutation({
+    mutationFn: (name: string) => api.put(`/templates/${templateId}`, { name }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["template", templateId] }),
+    onError: (e) => window.alert((e as Error).message),
+  });
+
+  const deleteTemplate = useMutation({
+    mutationFn: () => api.del(`/templates/${templateId}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["categories", template?.category?.senderId] });
+      nav(`/senders/${template?.category?.senderId}`);
+    },
+    onError: (e) => window.alert((e as Error).message),
+  });
+
   function confirmDelete(v: Version) {
     const warning =
       v.status === "PUBLISHED"
@@ -139,7 +154,30 @@ export default function TemplateDetailPage() {
         <Link to={`/senders/${template.category?.senderId}`} className="text-sm text-indigo-600">
           ← {template.category?.name}
         </Link>
-        <h1 className="text-2xl font-bold mt-1">{template.name}</h1>
+        <div className="flex items-center justify-between mt-1">
+          <h1 className="text-2xl font-bold">{template.name}</h1>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                const name = window.prompt("Rename email", template.name)?.trim();
+                if (name && name !== template.name) renameTemplate.mutate(name);
+              }}
+            >
+              Rename
+            </Button>
+            <Button
+              variant="danger"
+              disabled={deleteTemplate.isPending}
+              onClick={() => {
+                const msg = `Delete "${template.name}" and all ${template.versions?.length ?? 0} versions? Services calling ${base}/v* will start getting 404s. This cannot be undone.`;
+                if (window.confirm(msg)) deleteTemplate.mutate();
+              }}
+            >
+              Delete
+            </Button>
+          </div>
+        </div>
         <code className="text-xs text-slate-400">{base}</code>
       </div>
 

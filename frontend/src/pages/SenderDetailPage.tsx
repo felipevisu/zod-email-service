@@ -106,6 +106,12 @@ export default function SenderDetailPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["categories", senderId] }),
   });
 
+  const renameCategory = useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => api.put(`/categories/${id}`, { name }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["categories", senderId] }),
+    onError: (e) => window.alert((e as Error).message),
+  });
+
   return (
     <div className="space-y-6">
       <div>
@@ -141,6 +147,15 @@ export default function SenderDetailPage() {
                 <code className="text-xs text-slate-400">/{c.slug}</code>
                 <Button variant="ghost" onClick={() => setAddingEmailIn(addingEmailIn === c.id ? null : c.id)}>
                   + New email
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    const name = window.prompt("Rename category", c.name)?.trim();
+                    if (name && name !== c.name) renameCategory.mutate({ id: c.id, name });
+                  }}
+                >
+                  Rename
                 </Button>
                 {(c.templates ?? []).length === 0 && (
                   <Button
